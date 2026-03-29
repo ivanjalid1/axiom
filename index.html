@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkinsChange — CS:GO & Dota2 Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;500&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e27;--bg2:#0d1235;--bg3:#101428;--bg4:#131830;
+  --cyan:#00d4ff;--cyan2:#00a8cc;--cyan3:rgba(0,212,255,0.15);
+  --orange:#ff4500;--orange2:#ff6600;
+  --purple:#9333ea;--purple2:#7c3aed;
+  --white:#fff;--w80:rgba(255,255,255,0.8);--w60:rgba(255,255,255,0.6);
+  --w40:rgba(255,255,255,0.4);--w20:rgba(255,255,255,0.2);--w08:rgba(255,255,255,0.08);
+  --glow-c:0 0 20px rgba(0,212,255,0.5),0 0 40px rgba(0,212,255,0.2);
+  --glow-o:0 0 25px rgba(255,69,0,0.5),0 0 50px rgba(255,102,0,0.2);
+  --glow-p:0 0 20px rgba(147,51,234,0.4);
+  --r:12px;--r2:8px;--r3:50px;
+  --t:all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Rajdhani',sans-serif;overflow-x:hidden;min-height:100vh;cursor:default}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+ul{list-style:none}
+img{display:block;max-width:100%}
+
+/* ── CANVAS ── */
+#smoke{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.7}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--cyan2);border-radius:4px}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:18px 5%;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  background:linear-gradient(180deg,rgba(10,14,39,.95) 0%,rgba(10,14,39,.4) 100%);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--w08);
+}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
+.nav-logo svg{flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--w60);transition:var(--t)}
+.nav-links a:hover{color:var(--cyan)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.btn-lang{padding:6px 14px;border:1px solid var(--w20);border-radius:var(--r3);font-size:12px;font-weight:600;letter-spacing:1px;color:var(--w60);transition:var(--t)}
+.btn-lang:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-cart{position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid var(--w20);border-radius:var(--r);transition:var(--t)}
+.btn-cart:hover{border-color:var(--cyan);box-shadow:var(--glow-c)}
+.cart-badge{position:absolute;top:-5px;right:-5px;width:18px;height:18px;background:var(--orange);border-radius:50%;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.btn-connect{padding:9px 22px;border:1.5px solid var(--cyan);border-radius:var(--r3);font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);transition:var(--t);box-shadow:var(--glow-c);white-space:nowrap}
+.btn-connect:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 40px rgba(0,212,255,.6)}
+
+/* ── HERO ── */
+#hero{
+  position:relative;min-height:100vh;display:flex;align-items:center;
+  padding:120px 5% 80px;overflow:hidden;z-index:1;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 70% at 20% 80%,rgba(255,69,0,.18) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 75% 50%,rgba(0,100,200,.12) 0%,transparent 60%),
+    radial-gradient(ellipse 80% 80% at 50% 100%,rgba(13,18,53,.9) 0%,var(--bg) 60%);
+}
+.hero-content{position:relative;z-index:3;max-width:560px}
+.hero-eyebrow{font-size:clamp(1.4rem,2.5vw,2rem);font-weight:400;color:var(--white);line-height:1;margin-bottom:0}
+.hero-title{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(3.2rem,7.5vw,7rem);line-height:.9;
+  margin:0 0 8px;
+}
+.hero-title .t-cyan{color:var(--cyan);text-shadow:0 0 40px rgba(0,212,255,.7),0 0 80px rgba(0,212,255,.3)}
+.hero-title .t-amp{color:var(--orange);text-shadow:0 0 40px rgba(255,69,0,.7)}
+.hero-sub{font-size:clamp(.9rem,1.5vw,1.1rem);color:var(--w60);letter-spacing:1px;margin-bottom:40px}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:14px 38px;border:2px solid var(--cyan);border-radius:var(--r3);
+  font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--cyan);
+  box-shadow:var(--glow-c),inset 0 0 30px rgba(0,212,255,.04);
+  transition:var(--t);
+}
+.hero-cta:hover{background:rgba(0,212,255,.12);box-shadow:0 0 60px rgba(0,212,255,.5),inset 0 0 20px rgba(0,212,255,.08);transform:translateY(-2px)}
+.cta-plus{width:22px;height:22px;border:2px solid var(--cyan);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;flex-shrink:0}
+
+/* Hero illustration */
+.hero-art{position:absolute;right:0;bottom:0;width:55%;height:95%;z-index:2;pointer-events:none}
+.hero-art svg{width:100%;height:100%;object-fit:contain}
+
+/* scroll hint */
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:var(--w40);font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  animation:pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.4;transform:translateX(-50%) translateY(0)}50%{opacity:.8;transform:translateX(-50%) translateY(6px)}}
+
+/* ── SECTIONS ── */
+section{position:relative;z-index:1;padding:100px 5%}
+.sec-num{
+  font-family:'Orbitron',sans-serif;font-size:clamp(80px,12vw,130px);font-weight:900;
+  color:rgba(255,255,255,.03);line-height:1;
+  position:absolute;top:30px;left:4%;pointer-events:none;user-select:none;
+}
+.sec-label{font-size:12px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.sec-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;color:var(--white)}
+
+/* ── GAMES ── */
+#games{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+.games-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px;max-width:700px}
+.game-card{
+  position:relative;border-radius:var(--r);overflow:hidden;cursor:pointer;
+  border:1px solid var(--w08);transition:transform .4s cubic-bezier(.4,0,.2,1),box-shadow .4s;
+  height:300px;
+}
+.game-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.game-card-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+}
+.game-card-grad{position:absolute;inset:0;z-index:1}
+.csgo-bg{background:linear-gradient(160deg,#0a1a2e 0%,#0d2040 60%,rgba(0,80,160,.15) 100%)}
+.dota-bg{background:linear-gradient(160deg,#0a1a18 0%,#0d1f25 60%,rgba(0,120,80,.12) 100%)}
+.game-card-info{position:absolute;bottom:0;left:0;right:0;padding:20px;z-index:3}
+.game-card-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:2rem;color:var(--white);line-height:1}
+.game-card-count{font-size:11px;color:var(--w60);letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+.game-card-count span{color:var(--cyan);font-weight:700}
+.game-card-arrow{
+  position:absolute;bottom:20px;right:20px;z-index:3;
+  width:34px;height:34px;border:1px solid var(--w40);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;transition:var(--t);
+}
+.game-card:hover .game-card-arrow{background:var(--cyan);border-color:var(--cyan)}
+.game-card::after{
+  content:'';position:absolute;inset:0;z-index:2;border-radius:var(--r);
+  background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(147,51,234,.08));
+  opacity:0;transition:opacity .4s;
+}
+.game-card:hover::after{opacity:1}
+.char-art{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:2;height:90%;display:flex;align-items:flex-end}
+
+/* ── COMMISSION ── */
+#commission{
+  text-align:center;overflow:hidden;
+  background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);
+}
+.comm-display{position:relative;margin:40px 0;display:flex;flex-direction:column;align-items:center}
+.comm-zero{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(8rem,18vw,16rem);line-height:.85;
+  background:linear-gradient(180deg,#ff9900 0%,#ff3300 45%,#cc0000 70%,#880000 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 8px 50px rgba(255,69,0,.6));
+  display:inline-block;
+}
+.comm-pct{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(2.5rem,6vw,6rem);
+  background:linear-gradient(135deg,#ff5500,#ff44aa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  vertical-align:top;margin-top:15px;
+}
+.comm-label{font-family:'Orbitron',sans-serif;font-size:clamp(1.2rem,3vw,2.2rem);letter-spacing:5px;color:var(--white);margin-top:-10px}
+.comm-desc{max-width:380px;margin:24px auto 0}
+.comm-desc h3{font-size:1.3rem;font-weight:700;margin-bottom:10px}
+.comm-desc p{color:var(--w60);line-height:1.7;font-size:.95rem}
+/* Orbit */
+.orbit-wrap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(55vw,480px);height:min(55vw,480px);pointer-events:none}
+.orb{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;font-size:22px;filter:drop-shadow(0 0 8px rgba(255,150,0,.9))}
+
+/* ── CONVERSION ── */
+#conversion{background:var(--bg);text-align:center}
+.wave-wrap{width:100%;margin:48px 0 32px;position:relative}
+.stat-block{margin:48px 0}
+.stat-big{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(6rem,16vw,13rem);line-height:.85;
+  background:linear-gradient(180deg,#ff9900 0%,#ff3300 45%,#cc0000 70%,#880000 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 8px 40px rgba(255,69,0,.55));
+}
+.stat-m{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(3rem,9vw,7rem);
+  background:linear-gradient(180deg,#ff9900,#ff3300 60%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-text{font-size:clamp(1rem,2vw,1.5rem);font-weight:600;margin-left:16px;display:inline;vertical-align:middle}
+
+/* category chips */
+.cat-row{display:flex;gap:0;overflow-x:auto;padding-bottom:4px;margin-top:40px;scrollbar-width:none}
+.cat-row::-webkit-scrollbar{display:none}
+.cat-chip{
+  flex-shrink:0;padding:20px 24px;background:var(--bg3);border:1px solid var(--w08);
+  cursor:pointer;transition:var(--t);
+}
+.cat-chip:first-child{border-radius:var(--r) 0 0 var(--r)}
+.cat-chip:last-child{border-radius:0 var(--r) var(--r) 0}
+.cat-chip.active,.cat-chip:hover{background:rgba(0,212,255,.08);border-color:rgba(0,212,255,.3)}
+.cat-chip-icon{font-size:28px;margin-bottom:6px;display:block}
+.cat-chip-name{font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;color:var(--white);display:block}
+.cat-chip-offers{font-size:11px;color:var(--w40);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.cat-chip-price{font-size:11px;color:var(--w40)}
+
+/* ── WEAPONS ── */
+#weapons{background:var(--bg2)}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px}
+.f-btn{
+  padding:7px 18px;border-radius:var(--r3);border:1px solid var(--w20);
+  color:var(--w60);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;transition:var(--t);
+}
+.f-btn:hover,.f-btn.active{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px rgba(0,212,255,.25)}
+.f-btn[data-r="legendary"]:hover,.f-btn[data-r="legendary"].active{border-color:#ff9900;color:#ff9900;box-shadow:0 0 14px rgba(255,153,0,.25)}
+.f-btn[data-r="epic"]:hover,.f-btn[data-r="epic"].active{border-color:var(--purple);color:#b77dff;box-shadow:0 0 14px rgba(147,51,234,.25)}
+.f-btn[data-r="rare"]:hover,.f-btn[data-r="rare"].active{border-color:#4488ff;color:#4488ff;box-shadow:0 0 14px rgba(68,136,255,.25)}
+.weapons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:16px}
+.w-card{
+  position:relative;background:var(--bg3);border-radius:var(--r);
+  overflow:hidden;cursor:pointer;
+  border:1px solid var(--w08);
+  transition:transform .4s cubic-bezier(.4,0,.2,1),box-shadow .4s;
+}
+.w-card::before{
+  content:'';position:absolute;inset:0;border-radius:var(--r);z-index:0;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  padding:1px;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .4s;
+}
+.w-card:hover::before{opacity:1}
+.w-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 25px rgba(0,212,255,.12)}
+.w-card[data-r="legendary"]:hover{box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 30px rgba(255,153,0,.2)}
+.w-card[data-r="epic"]:hover{box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 30px rgba(147,51,234,.2)}
+.w-img{
+  width:100%;height:140px;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.w-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--bg3) 100%)}
+.w-rarity{
+  position:absolute;top:10px;left:10px;z-index:2;
+  font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:3px 8px;border-radius:var(--r3);
+}
+.r-common{background:rgba(100,100,120,.25);color:#9ca3af;border:1px solid rgba(156,163,175,.3)}
+.r-rare{background:rgba(68,136,255,.18);color:#60a5fa;border:1px solid rgba(68,136,255,.35)}
+.r-epic{background:rgba(147,51,234,.2);color:#c084fc;border:1px solid rgba(147,51,234,.4)}
+.r-legendary{background:rgba(255,153,0,.18);color:#fbbf24;border:1px solid rgba(255,153,0,.38)}
+.w-info{padding:12px 14px;position:relative;z-index:1}
+.w-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:.95rem;color:var(--white);margin-bottom:2px;letter-spacing:.5px}
+.w-skin{font-size:11px;color:var(--w40);margin-bottom:10px}
+.w-footer{display:flex;align-items:center;justify-content:space-between}
+.w-offers{font-size:10px;color:var(--w40);letter-spacing:.5px;text-transform:uppercase}
+.w-offers span{color:var(--w70);font-weight:700}
+.w-price{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:var(--cyan)}
+.w-add{
+  position:absolute;bottom:12px;right:12px;z-index:3;
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(.7);transition:var(--t);
+}
+.w-card:hover .w-add{opacity:1;transform:scale(1)}
+
+/* hidden */
+.w-card[data-hidden]{display:none}
+
+/* ── CONNECTED SITES ── */
+#connected{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);text-align:center}
+.sites-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--w08);border-radius:var(--r);overflow:hidden;
+  margin-top:48px;
+}
+.site-cell{
+  padding:28px 16px;display:flex;align-items:center;justify-content:center;
+  border-right:1px solid var(--w08);border-bottom:1px solid var(--w08);
+  cursor:pointer;transition:var(--t);min-height:90px;
+}
+.site-cell:hover{background:var(--w08)}
+.site-cell:nth-child(4n){border-right:none}
+.site-cell:nth-last-child(-n+4){border-bottom:none}
+.site-lbl{font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.dl-banner{
+  margin:28px auto 0;max-width:400px;width:100%;
+  border:1px solid var(--w20);border-radius:var(--r2);padding:16px 20px;
+  display:flex;align-items:center;gap:16px;cursor:pointer;transition:var(--t);
+}
+.dl-banner:hover{border-color:var(--cyan);background:var(--cyan3)}
+.dl-icon{width:40px;height:40px;background:var(--w08);border-radius:var(--r2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.dl-text{flex:1;text-align:left}
+.dl-text h4{font-size:13px;font-weight:700;margin-bottom:2px}
+.dl-text p{font-size:10px;color:var(--w40);letter-spacing:1px}
+.dl-arr{color:var(--cyan);font-size:18px}
+
+/* ── SAFETY ── */
+#safety{background:var(--bg2);display:flex;align-items:center;gap:80px;flex-wrap:wrap}
+.safety-left{flex:0 0 380px;max-width:380px}
+.safety-right{flex:1;display:flex;align-items:center;justify-content:center;min-height:360px;position:relative}
+.s-num{font-family:'Orbitron',sans-serif;font-size:80px;font-weight:900;color:rgba(255,255,255,.04);line-height:1;margin-bottom:0}
+.s-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:2.5rem;color:var(--white);margin-bottom:14px}
+.s-text{color:var(--w60);line-height:1.7;font-size:.95rem;margin-bottom:6px}
+.s-sub{font-size:11px;letter-spacing:2px;color:var(--w40);text-transform:uppercase;margin-bottom:22px}
+.btn-read{padding:10px 24px;border:1px solid var(--w40);border-radius:var(--r3);color:var(--w70);font-size:12px;letter-spacing:2px;text-transform:uppercase;transition:var(--t)}
+.btn-read:hover{border-color:var(--cyan);color:var(--cyan)}
+.ring{position:absolute;border-radius:50%;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.04)}}
+
+/* ── FEATURES ── */
+#features{background:var(--bg2);position:relative;overflow:hidden}
+.feat-smoke{position:absolute;bottom:0;right:0;width:45%;height:65%;background:radial-gradient(ellipse at 80% 90%,rgba(255,80,0,.1) 0%,transparent 70%);pointer-events:none}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--w08);border-radius:var(--r);overflow:hidden;margin-bottom:56px}
+.feat-cell{padding:36px 28px 28px;border-right:1px solid var(--w08)}
+.feat-cell:last-child{border-right:none}
+.feat-n{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--w40);letter-spacing:2px;margin-bottom:24px}
+.feat-ico{width:56px;height:56px;border-radius:50%;background:var(--w08);border:1px solid var(--w20);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.feat-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:1.15rem;color:var(--white);line-height:1.35;margin-bottom:6px}
+.feat-desc{font-size:12px;color:var(--w40);letter-spacing:.3px}
+.feat-cta{display:flex;justify-content:center}
+
+/* ── PAYMENT ── */
+#payment{background:linear-gradient(180deg,var(--bg2) 0%,#07081c 100%);padding:56px 5%;border-top:1px solid var(--w08)}
+.pay-inner{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:48px}
+.pay-group h4{font-size:11px;letter-spacing:3px;color:var(--w40);text-transform:uppercase;margin-bottom:20px;text-align:center}
+.pay-logos{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.pay-logo{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 16px;border:1px solid var(--w20);border-radius:var(--r2);
+  font-size:13px;font-weight:700;color:var(--w60);
+  transition:var(--t);cursor:pointer;letter-spacing:.5px;
+}
+.pay-logo:hover{border-color:var(--w40);background:var(--w08)}
+.currencies{display:flex;align-items:center;gap:12px}
+.cur{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--w20);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:700;color:var(--w60);
+  font-family:'JetBrains Mono',monospace;transition:var(--t);cursor:pointer;
+}
+.cur:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(0,212,255,.3)}
+
+/* ── FOOTER ── */
+footer{
+  background:#07081c;padding:28px 5%;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  border-top:1px solid var(--w08);
+}
+.foot-copy{font-size:12px;color:var(--w40);letter-spacing:.5px}
+.foot-links{display:flex;gap:28px;flex-wrap:wrap}
+.foot-links a{font-size:12px;color:var(--w40);letter-spacing:.5px;transition:var(--t)}
+.foot-links a:hover{color:var(--cyan)}
+
+/* ── CART SIDEBAR ── */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;opacity:0;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(4px)}
+.cart-overlay.open{opacity:1;pointer-events:all}
+.cart-panel{
+  position:fixed;top:0;right:-420px;width:400px;height:100vh;
+  background:var(--bg2);border-left:1px solid rgba(0,212,255,.2);
+  z-index:301;transition:right .4s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;padding:80px 24px 24px;
+}
+.cart-panel.open{right:0}
+.cart-hd{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1.4rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.cart-close{font-size:22px;color:var(--w60);transition:color .2s}
+.cart-close:hover{color:var(--white)}
+.cart-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--w40);gap:12px}
+.cart-items{flex:1;overflow-y:auto;display:none}
+.cart-items.visible{display:block}
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--w08)}
+.cart-item-img{width:50px;height:36px;border-radius:6px;object-fit:contain;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:13px;font-weight:700}
+.cart-item-skin{font-size:11px;color:var(--w40)}
+.cart-item-price{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--cyan)}
+.cart-item-rm{color:var(--w40);font-size:16px;transition:color .2s;flex-shrink:0}
+.cart-item-rm:hover{color:var(--orange)}
+.cart-footer{border-top:1px solid var(--w08);padding-top:16px;display:none}
+.cart-footer.visible{display:block}
+.cart-total{display:flex;justify-content:space-between;font-weight:700;margin-bottom:14px;font-size:15px}
+.cart-total span:last-child{font-family:'JetBrains Mono',monospace;color:var(--cyan)}
+.cart-checkout{
+  width:100%;padding:14px;background:linear-gradient(135deg,var(--cyan),var(--purple));
+  border-radius:var(--r2);font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:var(--white);transition:var(--t);
+}
+.cart-checkout:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 30px rgba(0,212,255,.3)}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .8s ease forwards;opacity:0}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  nav{padding:16px 4%}
+  .nav-links{gap:20px}
+  section{padding:80px 4%}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hero-art{width:100%;opacity:.35;right:-10%}
+  .games-wrap{grid-template-columns:1fr;max-width:340px}
+  .feat-grid{grid-template-columns:1fr}
+  .feat-cell{border-right:none;border-bottom:1px solid var(--w08)}
+  .feat-cell:last-child{border-bottom:none}
+  .sites-grid{grid-template-columns:1fr 1fr}
+  #safety{flex-direction:column;gap:40px}
+  .safety-left{flex:none;max-width:100%}
+  .sec-num{display:none}
+  footer{flex-direction:column;text-align:center}
+}
+@media(max-width:480px){
+  .hero-title{font-size:2.8rem}
+  .weapons-grid{grid-template-columns:1fr 1fr}
+  .sites-grid{grid-template-columns:1fr 1fr}
+  .comm-zero{font-size:10rem}
+}
+</style>
+</head>
+<body>
+
+<!-- SMOKE CANVAS -->
+<canvas id="smoke"></canvas>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-hd">
+    <span>Your Cart</span>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartEmpty">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/><path d="M14 18h4l3 12h10l3-8H17" stroke="rgba(255,255,255,.3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="33" r="1.5" fill="rgba(255,255,255,.3)"/><circle cx="29" cy="33" r="1.5" fill="rgba(255,255,255,.3)"/></svg>
+    <p style="font-size:14px;font-weight:600">Cart is empty</p>
+    <p style="font-size:12px;color:rgba(255,255,255,.3)">Add skins to get started</p>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <button class="cart-checkout">Checkout</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <path d="M16 2L30 8V16C30 24 23 29.5 16 31C9 29.5 2 24 2 16V8L16 2Z" fill="none" stroke="#00d4ff" stroke-width="1.5"/>
+      <path d="M10 16l4 4 8-8" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    SkinsChange
+  </a>
+  <ul class="nav-links">
+    <li><a href="#games">Games</a></li>
+    <li><a href="#weapons">Skins</a></li>
+    <li><a href="#connected">Partners</a></li>
+    <li><a href="#safety">Safety</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-lang">ENG ▾</button>
+    <button class="btn-cart" onclick="toggleCart()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2h2.5l2 9h7l2-6H5.5" stroke="rgba(255,255,255,.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="14.5" r="1.25" fill="rgba(255,255,255,.8)"/><circle cx="13" cy="14.5" r="1.25" fill="rgba(255,255,255,.8)"/></svg>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="btn-connect">Connect Site</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow fade-up">Payment</p>
+    <h1 class="hero-title fade-up d1">
+      <span class="t-cyan">CS:GO</span> <span class="t-amp">&amp;</span><br>
+      Dota2 <span>skins</span>
+    </h1>
+    <p class="hero-sub fade-up d2">on your site</p>
+    <a href="#games" class="hero-cta fade-up d3">
+      <span class="cta-plus">+</span>
+      Connect Site
+    </a>
+  </div>
+  <!-- Hero Art: stylized soldiers -->
+  <div class="hero-art">
+    <svg viewBox="0 0 600 520" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <linearGradient id="sBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#0d1f35"/></linearGradient>
+        <linearGradient id="sGear" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#253d60"/><stop offset="100%" stop-color="#152030"/></linearGradient>
+        <linearGradient id="sGun" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2a4070"/><stop offset="100%" stop-color="#3a5a90"/></linearGradient>
+        <filter id="glow1"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow2"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Soldier 2 (background) -->
+      <g filter="url(#glow2)" opacity=".75" transform="translate(290,30) scale(.85)">
+        <ellipse cx="120" cy="62" rx="27" ry="31" fill="url(#sGear)"/>
+        <rect x="93" y="44" width="54" height="24" rx="10" fill="#1d2d48"/>
+        <rect x="100" y="54" width="20" height="14" rx="7" fill="rgba(0,180,220,.25)"/>
+        <rect x="124" y="54" width="20" height="14" rx="7" fill="rgba(0,180,220,.25)"/>
+        <rect x="90" y="93" width="60" height="115" rx="8" fill="url(#sBody)"/>
+        <rect x="90" y="98" width="60" height="22" rx="5" fill="url(#sGear)"/>
+        <circle cx="104" cy="109" r="3.5" fill="rgba(0,200,255,.5)"/>
+        <circle cx="120" cy="109" r="3.5" fill="rgba(0,200,255,.35)"/>
+        <circle cx="136" cy="109" r="3.5" fill="rgba(0,200,255,.5)"/>
+        <rect x="58" y="98" width="32" height="13" rx="6" fill="url(#sBody)"/>
+        <rect x="150" y="98" width="32" height="13" rx="6" fill="url(#sBody)"/>
+        <rect x="28" y="100" width="140" height="9" rx="4" fill="url(#sGun)"/>
+        <rect x="25" y="102" width="24" height="5" rx="2" fill="#4060a0"/>
+        <rect x="97" y="205" width="22" height="85" rx="6" fill="#0e1a2a"/>
+        <rect x="123" y="205" width="22" height="85" rx="6" fill="#0e1a2a"/>
+        <rect x="92" y="284" width="32" height="16" rx="6" fill="#1a2d48"/>
+        <rect x="118" y="284" width="32" height="16" rx="6" fill="#1a2d48"/>
+      </g>
+      <!-- Soldier 1 (foreground) -->
+      <g filter="url(#glow1)" transform="translate(120,10)">
+        <!-- Helmet -->
+        <ellipse cx="145" cy="72" rx="34" ry="38" fill="url(#sGear)"/>
+        <rect x="111" y="52" width="68" height="30" rx="13" fill="#1e3050"/>
+        <!-- Goggles -->
+        <rect x="118" y="64" width="46" height="18" rx="9" fill="#1a2840"/>
+        <rect x="121" y="66" width="18" height="14" rx="6" fill="rgba(0,212,255,.2)" stroke="rgba(0,212,255,.3)" stroke-width="1"/>
+        <rect x="143" y="66" width="18" height="14" rx="6" fill="rgba(0,212,255,.2)" stroke="rgba(0,212,255,.3)" stroke-width="1"/>
+        <!-- Cyan glow eyes -->
+        <ellipse cx="130" cy="73" rx="7" ry="5" fill="rgba(0,212,255,.15)"/>
+        <ellipse cx="152" cy="73" rx="7" ry="5" fill="rgba(0,212,255,.15)"/>
+        <!-- Neck -->
+        <rect x="133" y="108" width="24" height="14" rx="4" fill="#182535"/>
+        <!-- Body/vest -->
+        <rect x="100" y="118" width="90" height="140" rx="10" fill="url(#sBody)"/>
+        <!-- Chest plate -->
+        <rect x="106" y="122" width="78" height="30" rx="6" fill="url(#sGear)"/>
+        <!-- Vest details -->
+        <rect x="111" y="128" width="28" height="10" rx="3" fill="#2a4060"/>
+        <rect x="149" y="128" width="28" height="10" rx="3" fill="#2a4060"/>
+        <!-- Chest LED -->
+        <rect x="111" y="160" width="68" height="3" rx="1" fill="rgba(255,85,0,.6)"/>
+        <!-- Shoulder patches -->
+        <rect x="91" y="122" width="10" height="20" rx="4" fill="#2a3d5a"/>
+        <rect x="189" y="122" width="10" height="20" rx="4" fill="#2a3d5a"/>
+        <!-- Arms -->
+        <rect x="55" y="120" width="46" height="16" rx="8" fill="url(#sBody)"/>
+        <rect x="189" y="120" width="46" height="16" rx="8" fill="url(#sBody)"/>
+        <!-- Gun (held in left arm area) -->
+        <rect x="10" y="122" width="200" height="10" rx="4" fill="url(#sGun)"/>
+        <rect x="8" y="124" width="28" height="6" rx="3" fill="#4060a0"/>
+        <!-- Muzzle flash hint -->
+        <ellipse cx="16" cy="127" rx="8" ry="5" fill="rgba(255,140,0,.3)"/>
+        <!-- Magazine area -->
+        <rect x="118" y="130" width="10" height="22" rx="3" fill="#2a4060"/>
+        <!-- Grip -->
+        <rect x="156" y="130" width="10" height="22" rx="3" fill="#2a4060"/>
+        <!-- Pouches on belt -->
+        <rect x="106" y="255" width="78" height="6" rx="2" fill="#2a3d5a"/>
+        <rect x="110" y="255" width="16" height="12" rx="3" fill="#233348"/>
+        <rect x="132" y="255" width="14" height="12" rx="3" fill="#233348"/>
+        <rect x="154" y="255" width="14" height="12" rx="3" fill="#233348"/>
+        <!-- Legs -->
+        <rect x="106" y="255" width="36" height="130" rx="8" fill="#0e1a28"/>
+        <rect x="148" y="255" width="36" height="130" rx="8" fill="#0e1a28"/>
+        <!-- Boot details -->
+        <rect x="101" y="375" width="46" height="20" rx="7" fill="#162030"/>
+        <rect x="143" y="375" width="46" height="20" rx="7" fill="#162030"/>
+      </g>
+      <!-- Neon glow lines on ground -->
+      <line x1="80" y1="510" x2="520" y2="510" stroke="rgba(0,212,255,.08)" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <svg width="12" height="18" viewBox="0 0 12 18" fill="none"><path d="M6 1v12M1 9l5 6 5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="games">
+  <span class="sec-num">01</span>
+  <p class="sec-label">Supported</p>
+  <h2 class="sec-title">games</h2>
+  <div class="games-wrap">
+    <!-- CS:GO -->
+    <div class="game-card">
+      <div class="game-card-bg csgo-bg">
+        <div class="game-card-grad"></div>
+        <div class="char-art">
+          <svg viewBox="0 0 220 310" fill="none" height="100%">
+            <defs><linearGradient id="cBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3558"/><stop offset="100%" stop-color="#0d1e35"/></linearGradient></defs>
+            <ellipse cx="110" cy="52" rx="30" ry="34" fill="#1d3050"/>
+            <rect x="80" y="35" width="60" height="28" rx="12" fill="#223660"/>
+            <rect x="88" y="48" width="44" height="16" rx="8" fill="#1a2d4a"/>
+            <rect x="90" y="50" width="18" height="12" rx="5" fill="rgba(0,212,255,.22)"/>
+            <rect x="112" y="50" width="18" height="12" rx="5" fill="rgba(0,212,255,.22)"/>
+            <rect x="94" y="88" width="52" height="110" rx="8" fill="url(#cBody)"/>
+            <rect x="98" y="92" width="44" height="24" rx="5" fill="#223660"/>
+            <rect x="103" y="98" width="16" height="8" rx="3" fill="#2d4878"/>
+            <rect x="124" y="98" width="16" height="8" rx="3" fill="#2d4878"/>
+            <rect x="98" y="126" width="44" height="3" rx="1" fill="rgba(255,80,0,.55)"/>
+            <rect x="70" y="92" width="24" height="12" rx="6" fill="url(#cBody)"/>
+            <rect x="126" y="92" width="24" height="12" rx="6" fill="url(#cBody)"/>
+            <rect x="38" y="94" width="120" height="9" rx="4" fill="#2a4070"/>
+            <rect x="36" y="96" width="22" height="5" rx="2" fill="#3a5090"/>
+            <ellipse cx="42" cy="98.5" rx="6" ry="4" fill="rgba(255,120,0,.25)"/>
+            <rect x="98" y="195" width="20" height="80" rx="6" fill="#0d1828"/>
+            <rect x="122" y="195" width="20" height="80" rx="6" fill="#0d1828"/>
+            <rect x="93" y="268" width="30" height="16" rx="5" fill="#172335"/>
+            <rect x="117" y="268" width="30" height="16" rx="5" fill="#172335"/>
+          </svg>
+        </div>
+      </div>
+      <div class="game-card-info">
+        <div class="game-card-title">CS:GO</div>
+        <div class="game-card-count"><span>325 000</span> SKINS</div>
+      </div>
+      <div class="game-card-arrow">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <!-- Dota2 -->
+    <div class="game-card">
+      <div class="game-card-bg dota-bg">
+        <div class="game-card-grad"></div>
+        <div class="char-art">
+          <svg viewBox="0 0 220 310" fill="none" height="100%">
+            <defs><linearGradient id="dBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d2a1c"/><stop offset="100%" stop-color="#071510"/></linearGradient></defs>
+            <!-- Hood/head -->
+            <ellipse cx="110" cy="48" rx="28" ry="32" fill="#0d2218"/>
+            <path d="M82 33 Q110 14 138 33 L142 70 Q110 82 78 70 Z" fill="#112e20"/>
+            <!-- Glowing eyes -->
+            <circle cx="101" cy="50" r="5" fill="#ff3300"/><circle cx="101" cy="50" r="3" fill="#ff7700"/>
+            <circle cx="119" cy="50" r="5" fill="#ff3300"/><circle cx="119" cy="50" r="3" fill="#ff7700"/>
+            <!-- Cloak/body -->
+            <path d="M78 88 Q110 76 142 88 L148 215 Q110 230 72 215 Z" fill="url(#dBody)"/>
+            <path d="M86 130 Q110 124 134 130" stroke="#1a4830" stroke-width="3"/>
+            <!-- Cape details -->
+            <path d="M78 88 L65 210 Q72 215 72 215 Z" fill="#091a10" opacity=".6"/>
+            <path d="M142 88 L155 210 Q148 215 148 215 Z" fill="#091a10" opacity=".6"/>
+            <!-- Bow arm -->
+            <rect x="140" y="95" width="28" height="12" rx="6" fill="#0d2218"/>
+            <!-- Bow -->
+            <path d="M172 60 Q188 90 172 140" stroke="#7a5a0a" stroke-width="4" fill="none"/>
+            <path d="M172 60 L172 140" stroke="#4a3508" stroke-width="2"/>
+            <path d="M172 60 L172 140" stroke="rgba(0,255,140,.4)" stroke-width="1"/>
+            <circle cx="172" cy="100" r="5" fill="rgba(0,255,140,.8)"/>
+            <circle cx="164" cy="85" r="3" fill="rgba(0,255,140,.5)"/>
+            <circle cx="180" cy="118" r="3" fill="rgba(0,255,140,.5)"/>
+            <!-- Magic aura -->
+            <ellipse cx="110" cy="88" rx="45" ry="8" fill="rgba(0,200,100,.06)"/>
+            <!-- Legs -->
+            <rect x="92" y="218" width="20" height="72" rx="5" fill="#071510"/>
+            <rect x="116" y="218" width="20" height="72" rx="5" fill="#071510"/>
+            <rect x="87" y="283" width="30" height="16" rx="5" fill="#0d2218"/>
+            <rect x="111" y="283" width="30" height="16" rx="5" fill="#0d2218"/>
+          </svg>
+        </div>
+      </div>
+      <div class="game-card-info">
+        <div class="game-card-title">Dota2</div>
+        <div class="game-card-count"><span>268 000</span> SKINS</div>
+      </div>
+      <div class="game-card-arrow">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMISSION -->
+<section id="commission">
+  <span class="sec-num">02</span>
+  <div class="comm-display">
+    <div><span class="comm-zero">0</span><span class="comm-pct">%</span></div>
+    <div class="comm-label">commissions</div>
+    <div class="orbit-wrap" id="orbitWrap"></div>
+  </div>
+  <div class="comm-desc">
+    <h3>You pay no commission</h3>
+    <p>Charge 100% of your user's deposit. Keep every penny while offering the best prices on the market.</p>
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:180px;background:linear-gradient(0deg,rgba(255,60,0,.07) 0%,transparent 100%);pointer-events:none"></div>
+</section>
+
+<!-- CONVERSION -->
+<section id="conversion">
+  <span class="sec-num">03</span>
+  <h2 class="sec-title" style="text-align:center;margin-bottom:10px">Increase conversion rate</h2>
+  <p style="text-align:center;color:var(--w60);max-width:380px;margin:0 auto 16px;font-size:.95rem">Your users' items will be purchased at increased prices</p>
+  <!-- Wave Chart -->
+  <div class="wave-wrap">
+    <svg viewBox="0 0 1200 180" fill="none" style="width:100%;height:100%">
+      <defs>
+        <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00d4ff"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,130 C80,130 100,70 200,85 C300,100 330,40 450,50 C570,60 600,110 700,75 C800,40 840,70 960,50 C1080,30 1100,80 1200,65" stroke="#00d4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M0,130 C80,130 100,70 200,85 C300,100 330,40 450,50 C570,60 600,110 700,75 C800,40 840,70 960,50 C1080,30 1100,80 1200,65 L1200,180 L0,180 Z" fill="url(#wg)" opacity=".12"/>
+      <!-- Dots -->
+      <circle cx="200" cy="85" r="7" fill="#ff6600" stroke="#0a0e27" stroke-width="2.5"/>
+      <circle cx="450" cy="50" r="7" fill="#ff6600" stroke="#0a0e27" stroke-width="2.5"/>
+      <circle cx="700" cy="75" r="7" fill="#ff6600" stroke="#0a0e27" stroke-width="2.5"/>
+      <circle cx="960" cy="50" r="7" fill="#ff6600" stroke="#0a0e27" stroke-width="2.5"/>
+      <!-- Labels at dots -->
+      <text x="192" y="68" font-size="18" text-anchor="middle">💰</text>
+      <text x="442" y="33" font-size="18" text-anchor="middle">🗡️</text>
+      <text x="692" y="58" font-size="18" text-anchor="middle">⭐</text>
+      <text x="952" y="33" font-size="18" text-anchor="middle">💎</text>
+    </svg>
+  </div>
+  <!-- 33M Stat -->
+  <div class="stat-block">
+    <span class="stat-big" id="statNum">33</span><span class="stat-m">M</span>
+    <span class="stat-text">the items have been<br>accepted by our bot</span>
+  </div>
+  <!-- Category chips -->
+  <div class="cat-row">
+    <div class="cat-chip active">
+      <span class="cat-chip-icon">🔫</span>
+      <span class="cat-chip-name">AK-47</span>
+      <div class="cat-chip-offers">17 000 OFFERS</div>
+      <div class="cat-chip-price">from $45</div>
+    </div>
+    <div class="cat-chip">
+      <span class="cat-chip-icon">💎</span>
+      <span class="cat-chip-name">Items</span>
+      <div class="cat-chip-offers">36 700 OFFERS</div>
+      <div class="cat-chip-price">from $30</div>
+    </div>
+    <div class="cat-chip">
+      <span class="cat-chip-icon">🎯</span>
+      <span class="cat-chip-name">AWP</span>
+      <div class="cat-chip-offers">34 500 OFFERS</div>
+      <div class="cat-chip-price">from $55</div>
+    </div>
+    <div class="cat-chip">
+      <span class="cat-chip-icon">🔪</span>
+      <span class="cat-chip-name">Knives</span>
+      <div class="cat-chip-offers">78 00 OFFERS</div>
+      <div class="cat-chip-price">from $60</div>
+    </div>
+    <div class="cat-chip">
+      <span class="cat-chip-icon">🌸</span>
+      <span class="cat-chip-name">Violet</span>
+      <div class="cat-chip-offers">325 OFFERS</div>
+      <div class="cat-chip-price">from $120</div>
+    </div>
+    <div class="cat-chip">
+      <span class="cat-chip-icon">🛡️</span>
+      <span class="cat-chip-name">Gloves</span>
+      <div class="cat-chip-offers">12 400 OFFERS</div>
+      <div class="cat-chip-price">from $90</div>
+    </div>
+  </div>
+</section>
+
+<!-- WEAPONS -->
+<section id="weapons">
+  <h2 class="sec-title" style="margin-bottom:28px">Weapon Skins</h2>
+  <div class="filter-row">
+    <button class="f-btn active" data-r="all" onclick="filterW(this)">All</button>
+    <button class="f-btn" data-r="common" onclick="filterW(this)">Common</button>
+    <button class="f-btn" data-r="rare" onclick="filterW(this)">Rare</button>
+    <button class="f-btn" data-r="epic" onclick="filterW(this)">Epic</button>
+    <button class="f-btn" data-r="legendary" onclick="filterW(this)">Legendary</button>
+  </div>
+  <div class="weapons-grid" id="wGrid"></div>
+</section>
+
+<!-- CONNECTED -->
+<section id="connected">
+  <span class="sec-num">04</span>
+  <h2 class="sec-title">Connected sites</h2>
+  <div class="sites-grid">
+    <div class="site-cell"><span class="site-lbl" style="color:#00bfee">⚔ JustCase</span></div>
+    <div class="site-cell"><span class="site-lbl" style="color:#ff69b4">✦ SkinClub</span></div>
+    <div class="site-cell"><span class="site-lbl" style="color:#00d4ff">⚡ CSGORUN</span></div>
+    <div class="site-cell"><span class="site-lbl" style="color:#ffa500">🎲 CaseDrop</span></div>
+    <div class="site-cell"><span class="site-lbl" style="color:#ff6666">▶ CSFAIL</span></div>
+    <div class="site-cell"><span class="site-lbl" style="color:#00d4ff">◈ CS:SKIN</span></div>
+    <div class="site-cell"><span class="site-lbl" style="color:#66ff99">🎁 GiveDrop</span></div>
+    <div class="site-cell"><span class="site-lbl" style="color:#9999ff">↑ UPSKILL</span></div>
+  </div>
+  <div style="display:flex;justify-content:center">
+    <div class="dl-banner">
+      <div class="dl-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><path d="M10 6v8M7 11l3 3 3-3" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="dl-text"><h4>Banners for placement on the site</h4><p>PNG, EPS, SVG</p></div>
+      <span class="dl-arr">↓</span>
+    </div>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section id="safety">
+  <div class="safety-left">
+    <div class="s-num">05</div>
+    <div class="s-title">Safety</div>
+    <p class="s-text">Taking care of your users, preventing <strong style="color:var(--cyan)">97%</strong> of attempts Steam API Scam</p>
+    <p class="s-sub">Unique protection system</p>
+    <button class="btn-read">Read More</button>
+  </div>
+  <div class="safety-right">
+    <!-- Rings -->
+    <div style="position:absolute;top:50%;left:50%;width:300px;height:300px;transform:translate(-50%,-50%)">
+      <div class="ring" style="width:300px;height:300px;border:1px dashed rgba(255,255,255,.07);left:0;top:0;animation-delay:0s"></div>
+      <div class="ring" style="width:240px;height:240px;border:1px dashed rgba(0,212,255,.12);left:30px;top:30px;animation-delay:.6s"></div>
+      <div class="ring" style="width:180px;height:180px;border:1px solid rgba(0,212,255,.08);left:60px;top:60px;animation-delay:1.2s"></div>
+    </div>
+    <!-- Shield -->
+    <svg width="200" height="228" viewBox="0 0 200 228" fill="none" style="filter:drop-shadow(0 0 35px rgba(255,69,0,.4));position:relative;z-index:2">
+      <path d="M100 8L192 46V106C192 163 157 208 100 222C43 208 8 163 8 106V46L100 8Z" fill="rgba(255,69,0,.08)" stroke="#ff4500" stroke-width="1.5"/>
+      <path d="M100 28L176 60V106C176 153 148 190 100 202C52 190 24 153 24 106V60L100 28Z" fill="rgba(255,69,0,.04)"/>
+      <rect x="72" y="120" width="56" height="46" rx="9" fill="white"/>
+      <path d="M80 120V106C80 91 120 91 120 106V120" stroke="white" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <circle cx="100" cy="140" r="8" fill="#ff4500"/>
+      <rect x="97" y="140" width="6" height="15" rx="3" fill="#ff4500"/>
+    </svg>
+    <!-- Warrior -->
+    <svg viewBox="0 0 130 220" fill="none" width="130" style="position:absolute;left:calc(50% - 170px);bottom:0;opacity:.65;z-index:1">
+      <ellipse cx="65" cy="32" rx="22" ry="26" fill="#1a0e08"/>
+      <path d="M43 18 Q65 4 87 18 L90 54 Q65 64 40 54 Z" fill="#2a1808"/>
+      <circle cx="57" cy="34" r="4.5" fill="#ff5500"/><circle cx="57" cy="34" r="2.5" fill="#ff9900"/>
+      <circle cx="73" cy="34" r="4.5" fill="#ff5500"/><circle cx="73" cy="34" r="2.5" fill="#ff9900"/>
+      <rect x="42" y="63" width="46" height="88" rx="7" fill="#1a0e08"/>
+      <rect x="42" y="68" width="46" height="24" rx="5" fill="#241408"/>
+      <rect x="27" y="68" width="16" height="12" rx="5" fill="#1a0e08"/>
+      <rect x="87" y="68" width="16" height="12" rx="5" fill="#1a0e08"/>
+      <path d="M14 74 Q8 90 14 106" stroke="#8B3A00" stroke-width="4" fill="none"/>
+      <path d="M14 74 L14 106" stroke="#5a2500" stroke-width="2"/>
+      <path d="M14 74 L14 106" stroke="rgba(255,100,0,.4)" stroke-width="1"/>
+      <rect x="45" y="148" width="18" height="64" rx="5" fill="#100a05"/>
+      <rect x="67" y="148" width="18" height="64" rx="5" fill="#100a05"/>
+      <rect x="40" y="206" width="28" height="16" rx="5" fill="#1a0e08"/>
+      <rect x="62" y="206" width="28" height="16" rx="5" fill="#1a0e08"/>
+    </svg>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="feat-smoke"></div>
+  <div class="feat-grid">
+    <div class="feat-cell">
+      <div class="feat-n">01</div>
+      <div class="feat-ico" style="border-color:rgba(0,212,255,.3)">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="11" stroke="#00d4ff" stroke-width="1.5"/><path d="M8 13l3.5 3.5 6.5-7" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="feat-title">We don't charge<br>you a commission</div>
+      <div class="feat-desc">Keep 100% of your revenue</div>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-n">02</div>
+      <div class="feat-ico" style="border-color:rgba(0,212,255,.3)">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M3 19L9 11l6 5 7-9" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 7h6v6" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="feat-title">We increase<br>conversion rate</div>
+      <div class="feat-desc">Higher prices for your users</div>
+    </div>
+    <div class="feat-cell">
+      <div class="feat-n">03</div>
+      <div class="feat-ico" style="border-color:rgba(0,212,255,.3)">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 2L24 7V14C24 20 19 24.5 13 26C7 24.5 2 20 2 14V7L13 2Z" stroke="#00d4ff" stroke-width="1.5"/><path d="M9 13l3 3 5-6" stroke="#00d4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="feat-title">We care<br>about your safety</div>
+      <div class="feat-desc">Advanced anti-scam protection</div>
+    </div>
+  </div>
+  <div class="feat-cta">
+    <button class="hero-cta"><span class="cta-plus">+</span>Connect Site</button>
+  </div>
+</section>
+
+<!-- PAYMENT -->
+<section id="payment">
+  <div class="pay-inner">
+    <div class="pay-group">
+      <h4>Paying to:</h4>
+      <div class="pay-logos">
+        <div class="pay-logo">
+          <svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8.5" fill="#f7931a"/><text x="9" y="13.5" text-anchor="middle" font-size="11" fill="white" font-weight="bold" font-family="Arial">₿</text></svg>
+          bitcoin
+        </div>
+        <div class="pay-logo">
+          <svg width="14" height="18" viewBox="0 0 14 18" fill="none"><path d="M7 0L14 18H0L7 0Z" fill="#627EEA"/></svg>
+          ETHEREUM
+        </div>
+        <div class="pay-logo">
+          <svg width="40" height="26" viewBox="0 0 40 26"><rect width="40" height="26" rx="4" fill="#1a1a1a"/><circle cx="15" cy="13" r="8" fill="#EB001B" opacity=".9"/><circle cx="25" cy="13" r="8" fill="#F79E1B" opacity=".9"/></svg>
+          Mastercard
+        </div>
+        <div class="pay-logo">
+          <span style="background:#fff;color:#1A1F71;padding:3px 8px;border-radius:3px;font-weight:900;font-size:15px;letter-spacing:-1px;font-family:Arial">VISA</span>
+        </div>
+      </div>
+    </div>
+    <div class="pay-group">
+      <h4>Supporting currencies:</h4>
+      <div class="currencies">
+        <div class="cur">$</div>
+        <div class="cur">€</div>
+        <div class="cur">₴</div>
+        <div class="cur">¥</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-copy">© 2025 SkinsChange. All rights reserved.</div>
+  <div class="foot-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Support</a>
+    <a href="#">API Docs</a>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════
+   SMOKE PARTICLE SYSTEM
+══════════════════════════════════ */
+const canvas = document.getElementById('smoke');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor(cfg) {
+    this.reset(cfg);
+  }
+  reset(cfg) {
+    this.cfg = cfg;
+    this.x = W * cfg.x + (Math.random() - .5) * 80;
+    this.y = H * cfg.y + (Math.random() - .5) * 40;
+    this.vx = (Math.random() - .5) * cfg.spread;
+    this.vy = -(Math.random() * cfg.speed + .4);
+    this.size = Math.random() * (cfg.maxS - cfg.minS) + cfg.minS;
+    this.life = 0;
+    this.maxLife = Math.random() * 140 + 80;
+    this.rot = Math.random() * Math.PI * 2;
+    this.rotS = (Math.random() - .5) * .015;
+    this.grow = Math.random() * .5 + .15;
+    this.maxOp = cfg.maxOp;
+  }
+  update() {
+    this.life++;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vx += (Math.random() - .5) * .06;
+    this.vy *= .995;
+    this.size += this.grow;
+    this.rot += this.rotS;
+    const t = this.life / this.maxLife;
+    this.op = t < .2 ? (t / .2) * this.maxOp : (1 - t) * this.maxOp;
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.op);
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    const g = ctx.createRadialGradient(0,0,0,0,0,this.size);
+    g.addColorStop(0, this.cfg.color);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.size, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  dead() { return this.life >= this.maxLife; }
+}
+
+const emitterCfgs = [
+  {x:.12,y:.92,color:'#ff4500',minS:35,maxS:90,speed:1.3,spread:1.8,maxOp:.32,rate:2.5},
+  {x:.22,y:.96,color:'#ff6600',minS:25,maxS:65,speed:1.0,spread:1.4,maxOp:.26,rate:1.5},
+  {x:.08,y:.88,color:'#cc2200',minS:20,maxS:55,speed:.8,spread:1.2,maxOp:.2,rate:1},
+  {x:.78,y:.88,color:'#0044aa',minS:45,maxS:110,speed:.7,spread:2.2,maxOp:.2,rate:2},
+  {x:.88,y:.93,color:'#002266',minS:30,maxS:75,speed:.6,spread:1.6,maxOp:.16,rate:1.2},
+  {x:.70,y:.94,color:'#003388',minS:25,maxS:60,speed:.5,spread:1.4,maxOp:.14,rate:1},
+];
+
+const particles = [];
+let lastTime = 0;
+const counters = emitterCfgs.map(() => 0);
+
+function animate(ts) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((ts - lastTime) / 16.67, 3);
+  lastTime = ts;
+  ctx.clearRect(0, 0, W, H);
+
+  emitterCfgs.forEach((cfg, i) => {
+    counters[i] += cfg.rate * dt;
+    while (counters[i] >= 1) {
+      particles.push(new Particle(cfg));
+      counters[i]--;
+    }
+  });
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update();
+    particles[i].draw(ctx);
+    if (particles[i].dead()) particles.splice(i, 1);
+  }
+}
+requestAnimationFrame(animate);
+
+/* ══════════════════════════════════
+   ORBIT ANIMATION
+══════════════════════════════════ */
+const orbitData = [
+  {emoji:'💎',radius:190,speed:.4,start:0},
+  {emoji:'🔮',radius:190,speed:.4,start:120},
+  {emoji:'⚡',radius:190,speed:.4,start:240},
+  {emoji:'🔥',radius:140,speed:-.7,start:60},
+  {emoji:'✨',radius:140,speed:-.7,start:200},
+  {emoji:'💫',radius:110,speed:.9,start:300},
+];
+const orbitWrap = document.getElementById('orbitWrap');
+const orbitEls = orbitData.map(d => {
+  const el = document.createElement('div');
+  el.className = 'orb';
+  el.textContent = d.emoji;
+  orbitWrap.appendChild(el);
+  return {el, ...d, angle: d.start};
+});
+
+function animOrbits() {
+  orbitEls.forEach(o => {
+    o.angle += o.speed * .4;
+    const rad = o.angle * Math.PI / 180;
+    const x = Math.cos(rad) * o.radius;
+    const y = Math.sin(rad) * o.radius * .4;
+    o.el.style.transform = `translate(${x}px,${y}px)`;
+  });
+  requestAnimationFrame(animOrbits);
+}
+animOrbits();
+
+/* ══════════════════════════════════
+   WEAPONS DATA & RENDERING
+══════════════════════════════════ */
+const WEAPONS = [
+  {name:'AK-47',skin:'Neon Rider',rarity:'legendary',price:'$245',offers:'17,000',bg:'linear-gradient(135deg,#1a0a00,#2a1200)',gradId:'gL1',c1:'#ff9900',c2:'#ff3300',shape:'ak'},
+  {name:'AWP',skin:'Dragon Lore',rarity:'legendary',price:'$1,800',offers:'4,200',bg:'linear-gradient(135deg,#1a1000,#251800)',gradId:'gL2',c1:'#ffcc00',c2:'#ff6600',shape:'awp'},
+  {name:'Butterfly Knife',skin:'Fade',rarity:'legendary',price:'$890',offers:'1,100',bg:'linear-gradient(135deg,#15001a,#200028)',gradId:'gL3',c1:'#cc44ff',c2:'#ff4499',shape:'knife'},
+  {name:'M4A4',skin:'Howl',rarity:'epic',price:'$145',offers:'8,500',bg:'linear-gradient(135deg,#0a0018,#14002a)',gradId:'gE1',c1:'#9933ff',c2:'#6600cc',shape:'m4'},
+  {name:'Desert Eagle',skin:'Blaze',rarity:'epic',price:'$75',offers:'22,300',bg:'linear-gradient(135deg,#100015,#1a0025)',gradId:'gE2',c1:'#aa44ff',c2:'#7700ee',shape:'deagle'},
+  {name:'Tec-9',skin:'Fuel Injector',rarity:'epic',price:'$65',offers:'14,700',bg:'linear-gradient(135deg,#0d0018,#180028)',gradId:'gE3',c1:'#8833ee',c2:'#5500bb',shape:'tec9'},
+  {name:'USP-S',skin:'Kill Confirmed',rarity:'rare',price:'$45',offers:'31,000',bg:'linear-gradient(135deg,#00081a,#001228)',gradId:'gR1',c1:'#4488ff',c2:'#2255cc',shape:'usp'},
+  {name:'P90',skin:'Asiimov',rarity:'rare',price:'$32',offers:'18,900',bg:'linear-gradient(135deg,#00061a,#000e28)',gradId:'gR2',c1:'#3377ee',c2:'#1144bb',shape:'p90'},
+  {name:'MP5-SD',skin:'Phosphor',rarity:'common',price:'$8',offers:'45,000',bg:'linear-gradient(135deg,#080808,#111111)',gradId:'gC1',c1:'#888899',c2:'#556677',shape:'mp5'},
+  {name:'FAMAS',skin:'Neural Net',rarity:'common',price:'$5',offers:'62,000',bg:'linear-gradient(135deg,#060608,#0d0d11)',gradId:'gC2',c1:'#7788aa',c2:'#445566',shape:'famas'},
+  {name:'P250',skin:'Muertos',rarity:'rare',price:'$28',offers:'27,400',bg:'linear-gradient(135deg,#00061a,#001022)',gradId:'gR3',c1:'#2266dd',c2:'#0033aa',shape:'p250'},
+  {name:'Glock-18',skin:'Fade',rarity:'epic',price:'$88',offers:'9,800',bg:'linear-gradient(135deg,#0c0018,#180030)',gradId:'gE4',c1:'#9944ff',c2:'#6611dd',shape:'glock'},
+];
+
+const SHAPES = {
+  ak: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <path d="M185,30 L215,24 L220,44 L188,50 Z" fill="url(#${id})"/>
+    <rect x="48" y="26" width="142" height="26" rx="4" fill="url(#${id})"/>
+    <rect x="5" y="30" width="45" height="11" rx="3" fill="url(#${id})"/>
+    <rect x="8" y="26" width="5" height="5" rx="1" fill="url(#${id})"/>
+    <rect x="120" y="22" width="10" height="5" rx="1" fill="url(#${id})"/>
+    <path d="M102,52 Q99,72 89,72 Q79,72 77,61 L75,52 Z" fill="url(#${id})"/>
+    <path d="M160,52 Q158,66 150,66 Q143,66 142,58 L142,52 Z" fill="url(#${id})"/>
+    <path d="M140,44 L140,57 Q140,61 145,61 Q150,61 150,57 L150,44" stroke="url(#${id})" stroke-width="2.5" fill="none"/>`,
+
+  awp: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="200" y="26" width="30" height="28" rx="5" fill="url(#${id})" opacity=".9"/>
+    <rect x="28" y="28" width="176" height="22" rx="4" fill="url(#${id})"/>
+    <rect x="4" y="31" width="26" height="10" rx="3" fill="url(#${id})"/>
+    <rect x="85" y="18" width="60" height="12" rx="4" fill="url(#${id})" opacity=".85"/>
+    <circle cx="115" cy="24" r="5" fill="url(#${id})" opacity=".7"/>
+    <path d="M210,50 Q208,66 200,66 Q194,66 192,56 L192,50 Z" fill="url(#${id})"/>`,
+
+  knife: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <path d="M20,55 L180,20 L200,38 L40,75 Q28,76 20,68 Z" fill="url(#${id})"/>
+    <rect x="4" y="48" width="22" height="22" rx="4" fill="url(#${id})" opacity=".9"/>
+    <line x1="22" y1="50" x2="176" y2="24" stroke="rgba(255,255,255,.3)" stroke-width="1"/>`,
+
+  m4: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="170" y="25" width="46" height="26" rx="5" fill="url(#${id})" opacity=".85"/>
+    <rect x="44" y="27" width="132" height="24" rx="4" fill="url(#${id})"/>
+    <rect x="5" y="31" width="41" height="10" rx="3" fill="url(#${id})"/>
+    <rect x="50" y="18" width="90" height="10" rx="3" fill="url(#${id})" opacity=".7"/>
+    <rect x="104" y="51" width="28" height="22" rx="4" fill="url(#${id})"/>
+    <rect x="136" y="51" width="10" height="22" rx="3" fill="url(#${id})"/>`,
+
+  deagle: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <path d="M185,22 L215,28 L215,48 L188,52 Z" fill="url(#${id})" opacity=".9"/>
+    <rect x="52" y="22" width="138" height="30" rx="5" fill="url(#${id})"/>
+    <rect x="8" y="26" width="46" height="14" rx="3" fill="url(#${id})"/>
+    <path d="M140,52 Q138,68 130,68 Q123,68 122,60 L122,52 Z" fill="url(#${id})"/>
+    <line x1="16" y1="27" x2="50" y2="27" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+    <line x1="16" y1="32" x2="50" y2="32" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>`,
+
+  tec9: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="36" y="24" width="160" height="24" rx="4" fill="url(#${id})"/>
+    <rect x="5" y="28" width="33" height="10" rx="3" fill="url(#${id})"/>
+    <rect x="195" y="24" width="24" height="24" rx="4" fill="url(#${id})" opacity=".8"/>
+    <path d="M98,48 Q96,66 86,66 Q76,66 74,55 L73,48 Z" fill="url(#${id})"/>
+    <path d="M155,48 L153,64 L143,64 L143,48 Z" fill="url(#${id})"/>`,
+
+  usp: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="4" y="28" width="38" height="9" rx="3" fill="url(#${id})" opacity=".9"/>
+    <rect x="40" y="24" width="160" height="28" rx="5" fill="url(#${id})"/>
+    <path d="M148,52 Q146,68 138,68 Q131,68 130,60 L130,52 Z" fill="url(#${id})"/>
+    <rect x="50" y="18" width="8" height="7" rx="2" fill="url(#${id})" opacity=".6"/>`,
+
+  p90: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="20" y="24" width="190" height="32" rx="8" fill="url(#${id})"/>
+    <rect x="5" y="28" width="17" height="14" rx="3" fill="url(#${id})" opacity=".8"/>
+    <rect x="40" y="12" width="120" height="13" rx="4" fill="url(#${id})" opacity=".7"/>
+    <path d="M155,56 Q153,72 145,72 Q138,72 137,64 L137,56 Z" fill="url(#${id})"/>`,
+
+  mp5: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="16" y="26" width="180" height="24" rx="5" fill="url(#${id})"/>
+    <rect x="5" y="30" width="13" height="10" rx="2" fill="url(#${id})" opacity=".85"/>
+    <rect x="195" y="26" width="24" height="24" rx="5" fill="url(#${id})" opacity=".9"/>
+    <path d="M100,50 Q98,64 90,64 Q83,64 82,56 L82,50 Z" fill="url(#${id})"/>`,
+
+  famas: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="24" y="22" width="180" height="28" rx="6" fill="url(#${id})"/>
+    <rect x="5" y="26" width="21" height="14" rx="3" fill="url(#${id})" opacity=".85"/>
+    <rect x="40" y="12" width="60" height="11" rx="3" fill="url(#${id})" opacity=".6"/>
+    <path d="M115,50 Q113,65 105,65 Q98,65 97,57 L97,50 Z" fill="url(#${id})"/>
+    <path d="M165,50 L163,64 L153,64 L153,50 Z" fill="url(#${id})"/>`,
+
+  p250: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="44" y="24" width="150" height="26" rx="5" fill="url(#${id})"/>
+    <rect x="8" y="28" width="38" height="11" rx="3" fill="url(#${id})" opacity=".85"/>
+    <path d="M142,50 Q140,66 132,66 Q125,66 124,58 L124,50 Z" fill="url(#${id})"/>`,
+
+  glock: (id,c1,c2) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect x="44" y="22" width="160" height="28" rx="5" fill="url(#${id})"/>
+    <rect x="8" y="26" width="38" height="13" rx="3" fill="url(#${id})" opacity=".85"/>
+    <path d="M148,50 Q146,68 138,68 Q131,68 130,60 L130,50 Z" fill="url(#${id})"/>
+    <rect x="170" y="22" width="14" height="28" rx="3" fill="url(#${id})" opacity=".7"/>`,
+};
+
+function buildWeaponSVG(w) {
+  const fn = SHAPES[w.shape];
+  if (!fn) return '';
+  const inner = fn(w.gradId, w.c1, w.c2);
+  return `<svg viewBox="0 0 220 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:160px;height:auto;filter:drop-shadow(0 0 12px ${w.c1}66)">${inner}</svg>`;
+}
+
+function rarityClass(r) {
+  return {legendary:'r-legendary',epic:'r-epic',rare:'r-rare',common:'r-common'}[r]||'r-common';
+}
+
+const grid = document.getElementById('wGrid');
+WEAPONS.forEach(w => {
+  const card = document.createElement('div');
+  card.className = 'w-card';
+  card.dataset.r = w.rarity;
+  card.innerHTML = `
+    <div class="w-img" style="background:${w.bg}">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1">${buildWeaponSVG(w)}</div>
+    </div>
+    <span class="w-rarity ${rarityClass(w.rarity)}">${w.rarity}</span>
+    <div class="w-info">
+      <div class="w-name">${w.name}</div>
+      <div class="w-skin">${w.skin}</div>
+      <div class="w-footer">
+        <div>
+          <div class="w-offers"><span>${w.offers}</span> offers</div>
+          <div class="w-price">${w.price}</div>
+        </div>
+      </div>
+    </div>
+    <button class="w-add" onclick="addToCart('${w.name}','${w.skin}','${w.price}','${w.rarity}',event)">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>`;
+  grid.appendChild(card);
+});
+
+/* ══════════════════════════════════
+   FILTER
+══════════════════════════════════ */
+function filterW(btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const r = btn.dataset.r;
+  document.querySelectorAll('.w-card').forEach(c => {
+    if (r === 'all' || c.dataset.r === r) c.removeAttribute('data-hidden');
+    else c.dataset.hidden = '1';
+  });
+}
+
+/* ══════════════════════════════════
+   CART
+══════════════════════════════════ */
+let cartItems = [];
+function toggleCart() {
+  document.getElementById('cartPanel').classList.toggle('open');
+  document.getElementById('cartOverlay').classList.toggle('open');
+}
+function addToCart(name, skin, price, rarity, e) {
+  e.stopPropagation();
+  cartItems.push({name, skin, price, rarity, id: Date.now()});
+  renderCart();
+}
+function removeFromCart(id) {
+  cartItems = cartItems.filter(i => i.id !== id);
+  renderCart();
+}
+function renderCart() {
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = cartItems.length;
+  badge.style.display = cartItems.length ? 'flex' : 'none';
+  const empty = document.getElementById('cartEmpty');
+  const items = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (!cartItems.length) {
+    empty.style.display = 'flex';
+    items.classList.remove('visible');
+    footer.classList.remove('visible');
+    return;
+  }
+  empty.style.display = 'none';
+  items.classList.add('visible');
+  footer.classList.add('visible');
+  const rarityColor = {legendary:'#fbbf24',epic:'#c084fc',rare:'#60a5fa',common:'#9ca3af'};
+  items.innerHTML = cartItems.map(i => `
+    <div class="cart-item">
+      <div class="cart-item-img">🎮</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-skin" style="color:${rarityColor[i.rarity]||'#aaa'}">${i.skin}</div>
+      </div>
+      <span class="cart-item-price">${i.price}</span>
+      <button class="cart-item-rm" onclick="removeFromCart(${i.id})">✕</button>
+    </div>`).join('');
+  const total = cartItems.reduce((s,i) => s + parseFloat(i.price.replace('$','')), 0);
+  document.getElementById('cartTotal').textContent = '$' + total.toFixed(2);
+}
+renderCart();
+
+/* ══════════════════════════════════
+   CAT CHIPS
+══════════════════════════════════ */
+document.querySelectorAll('.cat-chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+/* ══════════════════════════════════
+   INTERSECTION OBSERVER ANIMATIONS
+══════════════════════════════════ */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.animationPlayState = 'running';
+    }
+  });
+}, {threshold: 0.1});
+
+document.querySelectorAll('.fade-up').forEach(el => {
+  el.style.animationPlayState = 'paused';
+  io.observe(el);
+});
+
+/* ══════════════════════════════════
+   NAVBAR SCROLL EFFECT
+══════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 60) {
+    nav.style.background = 'rgba(10,14,39,.97)';
+  } else {
+    nav.style.background = 'linear-gradient(180deg,rgba(10,14,39,.95) 0%,rgba(10,14,39,.4) 100%)';
+  }
+});
+</script>
+</body>
+</html>

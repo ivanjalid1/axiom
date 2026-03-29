@@ -1,0 +1,113 @@
+.cta {
+  padding: 160px 0;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--violet-glow);
+  opacity: 0.4;
+  animation: floatUp var(--dur, 8s) var(--delay, 0s) infinite linear;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(-80vh) translateX(20px);
+    opacity: 0;
+  }
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.formRow {
+  display: flex;
+  max-width: 480px;
+  width: 100%;
+  margin: 40px auto 0;
+}
+
+.emailInput {
+  flex: 1;
+  height: 48px;
+  background: rgba(3, 6, 20, 0.8);
+  border: 1px solid var(--border-bright);
+  border-right: none;
+  border-radius: var(--radius) 0 0 var(--radius);
+  padding: 0 20px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.emailInput::placeholder {
+  color: var(--text-muted);
+}
+
+.emailInput:focus {
+  border-color: var(--violet-bright);
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+}
+
+.submitBtn {
+  height: 48px;
+  border-radius: 0 var(--radius) var(--radius) 0 !important;
+  white-space: nowrap;
+  padding: 0 28px !important;
+  flex-shrink: 0;
+}
+
+.trustNote {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .formRow {
+    flex-direction: column;
+  }
+
+  .emailInput {
+    border-right: 1px solid var(--border-bright);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    width: 100%;
+  }
+
+  .submitBtn {
+    border-radius: 0 0 var(--radius) var(--radius) !important;
+    width: 100%;
+    justify-content: center;
+  }
+}
